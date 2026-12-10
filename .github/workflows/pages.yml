@@ -23,18 +23,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack app
+      - name: Fetch app
         run: |
           set -e
           mkdir -p site
-          base64 -d site.b64 | gunzip > site/index.html
-          cp sw.js site/sw.js
+          curl -fsSL -A 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' \
+            'https://aka.doubaocdn.com/s/aaQcHoxhYc' -o site/index.html
+          grep -q 'ledger.v1' site/index.html
           sed -i 's#https://aka.doubaocdn.com/s/YoRwScoKv0#icon.png#g' site/index.html
-          convert -size 512x512 gradient:'#6C4CF1'-'#FF6FB5' \
-            -gravity center -font DejaVu-Sans-Bold -pointsize 300 \
-            -fill white -annotate 0 '¥' site/icon.png
+          convert -size 512x512 gradient:'#6C4CF1'-'#FF6FB5' -gravity center \
+            -font DejaVu-Sans-Bold -pointsize 300 -fill white -annotate 0 '¥' site/icon.png || true
+          cp sw.js site/sw.js
           ls -l site
-          head -c 200 site/index.html
 
       - uses: actions/configure-pages@v5
         with:

@@ -36,26 +36,6 @@ jobs:
           cp sw.js site/sw.js
           ls -l site
 
-      - name: Probe Pages API
-        run: |
-          code=$(curl -sS -o /tmp/pages.json -w '%{http_code}' \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            -H 'Accept: application/vnd.github+json' \
-            https://api.github.com/repos/${{ github.repository }}/pages)
-          body=$(cat /tmp/pages.json | head -c 500)
-          echo "::warning title=PAGES_GET::$code $body"
-
-      - name: Enable Pages
-        run: |
-          code=$(curl -sS -o /tmp/en.json -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            -H 'Accept: application/vnd.github+json' \
-            https://api.github.com/repos/${{ github.repository }}/pages \
-            -d '{"build_type":"workflow"}')
-          body=$(cat /tmp/en.json | head -c 500)
-          echo "::warning title=PAGES_POST::$code $body"
-          if [ "$code" -ge 300 ]; then exit 1; fi
-
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

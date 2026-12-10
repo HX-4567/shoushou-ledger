@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch app
+      - name: Build site
         run: |
           set -e
           mkdir -p site
@@ -31,10 +31,15 @@ jobs:
             'https://aka.doubaocdn.com/s/aaQcHoxhYc' -o site/index.html
           grep -q 'ledger.v1' site/index.html
           sed -i 's#https://aka.doubaocdn.com/s/YoRwScoKv0#icon.png#g' site/index.html
-          convert -size 512x512 gradient:'#6C4CF1'-'#FF6FB5' -gravity center \
-            -font DejaVu-Sans-Bold -pointsize 300 -fill white -annotate 0 '¥' site/icon.png || true
           cp sw.js site/sw.js
+          convert -size 512x512 gradient:'#6C4CF1-#FF6FB5' site/icon.png
+          FONT=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          if [ -f "$FONT" ]; then
+            convert site/icon.png -gravity center -font "$FONT" -pointsize 300 -fill white -annotate 0 '¥' site/icon.png
+          fi
           ls -l site
+          test -s site/icon.png
+          test -s site/index.html
 
       - uses: actions/configure-pages@v5
 

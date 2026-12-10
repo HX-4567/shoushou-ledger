@@ -1,0 +1,48 @@
+name: Deploy to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack app
+        run: |
+          set -e
+          mkdir -p site
+          base64 -d site.b64 | gunzip > site/index.html
+          cp sw.js site/sw.js
+          sed -i 's#https://aka.doubaocdn.com/s/YoRwScoKv0#icon.png#g' site/index.html
+          convert -size 512x512 gradient:'#6C4CF1'-'#FF6FB5' \
+            -gravity center -font DejaVu-Sans-Bold -pointsize 300 \
+            -fill white -annotate 0 '¥' site/icon.png
+          ls -l site
+          head -c 200 site/index.html
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -36,9 +36,17 @@ jobs:
           cp sw.js site/sw.js
           ls -l site
 
+      - name: Enable Pages
+        run: |
+          code=$(curl -sS -o /tmp/pages.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/${{ github.repository }}/pages \
+            -d '{"build_type":"workflow"}')
+          echo "http=$code"
+          cat /tmp/pages.json || true
+
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
